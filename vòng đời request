@@ -1,0 +1,11 @@
+import { Controller } from "swiper/modules"
+
+trình duyệt gửi request => public/index: dẫn tới 2 đường dẫn autoload và bootstrap/app và giao cho nó xử lý.
+
+bootstrap/app: gọi đến routes/web hoặc console 
+-> routes/web: cấu hình middleware cho web
+-> routes/console: cấu hình api
+=> middleware: bước trung gian xử lý request và sau đó sẽ điều hướng về Controller
+=>app/http/Controller: nhận request và xử lý.
+
+nếu cần xử lý dữ liệu hay request đó yêu cầu có liên quan đến db => Models để lấy dữ liệu và sau đó sẽ Response cho trình duyệt: view() hay json,...

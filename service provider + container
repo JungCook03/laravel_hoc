@@ -1,0 +1,32 @@
+
+service container là một phần lõi trong laravel, dùng để:
+ + dùng để quản lí cách tạo các lớp
+ + tự động đưa chúng vào nơi cần sử dụng
+
+đối tượng tạo ra từ class và hãy sử dụng với cái tên là instance
+
+=> giúp laravel sẽ:
+ + ghi nhớ cách tạo một đối tượng (service) như thế nào, 
+ +khi cần dung thì laravel sẽ tự động khởi tạo đối tượng mà không cần gọi new = tay
+
+ và nơi giúp chúng ta lưu trữ cách tạo class, khai báo đăng ký class vào trong service container đó chính là service provider
+
+
+
+ service provider: (nhà cung cấp dịch vụ)
+  + khai báo các class
+  + đăng kí chúng vào service container
+  +laravel sẽ chạy các service provider khi ứng dụng khởi động
+
+
+==> có thể hiểu container như là "mảng lưới", còn provider như là nơi giúp cta đăng kí vào mạng lưới container đó
+ 
+ tóm lại: 
+    service container: quản lí cách tạo và cấp phát đối tượng
+    bind(): tạo mới mỗi lần
+    singleton(): tạo 1 lần dùng mãi
+    make(): nhờ laravel tạo giúp 
+    instance(): đăng kí sẵn 1 đối tượng đã tạo
+    service provider: nơi đăng kí các service
+    register:  dùng để khai báo logic tạo service
+    boot: dùng để cấu hình thêm sau khi mọi thứ sẵn sàng
