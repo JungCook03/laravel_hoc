@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\MyOrderController;
@@ -20,23 +21,23 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('users', [UserController::class, 'index'])
         ->name('users.index')
-        ->middleware(CheckRole::class . ':admin');
+        ->middleware(CheckRole::class.':admin');
 
     Route::resource('users', UserController::class)
         ->only(['show', 'edit', 'update'])
-        ->middleware(CheckRole::class . ':admin');
+        ->middleware(CheckRole::class.':admin');
 
     Route::resource('orders', OrderController::class)
         ->only(['index', 'show', 'edit', 'update'])
-        ->middleware(CheckRole::class . ':admin,editor');
+        ->middleware(CheckRole::class.':admin,editor');
 
     Route::resource('products', ProductController::class)
         ->only(['create', 'store', 'edit', 'update', 'destroy', 'index'])
-        ->middleware(CheckRole::class . ':admin,editor');
+        ->middleware(CheckRole::class.':admin,editor');
 
     Route::resource('categories', CategoryController::class)
         ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
-        ->middleware(CheckRole::class . ':admin,editor');
+        ->middleware(CheckRole::class.':admin,editor');
 
     Route::resource('my-orders', MyOrderController::class)
         ->only(['index', 'show', 'create', 'store'])
@@ -52,7 +53,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/my-orders/{order}/payment-return', [MyOrderController::class, 'paymentReturn'])
         ->name('my-orders.payment-return');
 
+    Route::get('/chatbot/history', [ChatbotController::class, 'history'])
+        ->name('chatbot.history');
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask'])
+        ->middleware('throttle:10,1')
         ->name('chatbot.ask');
 });
 
@@ -60,7 +64,7 @@ Route::post('/api/sepay/webhook', [SePayWebhookController::class, 'handle'])
     ->name('sepay.webhook');
 
 Route::get('storage/{path}', function ($path) {
-    $filePath = storage_path('app/public/' . $path);
+    $filePath = storage_path('app/public/'.$path);
     if (! file_exists($filePath)) {
         abort(404);
     }
@@ -68,8 +72,4 @@ Route::get('storage/{path}', function ($path) {
     return response()->file($filePath);
 })->where('path', '.*');
 
-require __DIR__ . '/auth.php';
-
-
-
-
+require __DIR__.'/auth.php';

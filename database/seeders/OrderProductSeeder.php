@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Order;
 use App\Models\Product;
+use Illuminate\Database\Seeder;
+
 class OrderProductSeeder extends Seeder
 {
     /**
@@ -13,20 +13,20 @@ class OrderProductSeeder extends Seeder
      */
     public function run(): void
     {
-        $products = Product::factory(20)->create();
+        $products = Product::all();
 
         Order::factory(30)->create()->each(function ($order) use ($products) {
-            $randomProducts = $products->random(rand(1, 4));//loại sản phẩm
+            $randomProducts = $products->random(rand(1, 4)); // loại sản phẩm
             $totalPrice = 0;
 
             foreach ($randomProducts as $product) {
-                $quantity = rand(1, 3);//số lượng
-                $price = $product->price;//giá sản phẩm
-                $totalPrice += $quantity * $price;//tổng tiền
+                $quantity = rand(1, 3); // số lượng
+                $price = $product->price; // giá sản phẩm
+                $totalPrice += $quantity * $price; // tổng tiền
 
                 $order->products()->attach($product->id, [// phương thức chèn dòng mới vào bảng orderproduct
                     'quantity' => $quantity,
-                    'price'    => $price,
+                    'price' => $price,
                 ]);
             }
 
@@ -45,7 +45,7 @@ class OrderProductSeeder extends Seeder
 
                 $order->products()->attach($product->id, [
                     'quantity' => $quantity,
-                    'price'    => $price,
+                    'price' => $price,
                 ]);
             }
 

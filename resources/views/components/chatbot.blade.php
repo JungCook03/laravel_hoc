@@ -3,9 +3,31 @@
         open: false,
         input: '',
         loading: false,
-        messages: [
-            { sender: 'bot', text: 'Xin chào {{ auth()->user()->name }}! Mình có thể giúp gì cho bạn hôm nay?' }
-        ],
+        historyLoaded: false,
+        startNewConversation: false,
+        greeting: { sender: 'bot', text: {{ Js::from('Xin chào '.auth()->user()->name.'! Mình có thể giúp gì cho bạn hôm nay?') }} },
+        messages: [],
+        init() {
+            this.messages = [this.greeting];
+            this.$watch('open', (isOpen) => { if (isOpen) this.loadHistory(); });
+        },
+        async loadHistory() {
+            if (this.historyLoaded) return;
+            this.historyLoaded = true;
+
+            try {
+                const res = await fetch('{{ route('chatbot.history') }}', { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                if (data.messages?.length) {
+                    this.messages = [this.greeting, ...data.messages];
+                    this.$nextTick(() => this.scrollToBottom());
+                }
+            } catch (e) {}
+        },
+        newConversation() {
+            this.messages = [this.greeting];
+            this.startNewConversation = true;
+        },
         async sendMessage(text = null) {
             const msg = (text ?? this.input).trim();
             if (!msg || this.loading) return;
@@ -23,9 +45,22 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').getAttribute('content')
                     },
-                    body: JSON.stringify({ message: msg })
+                    body: JSON.stringify({ message: msg, new_conversation: this.startNewConversation })
                 });
+
+                if (res.status === 429) {
+                    this.messages.push({ sender: 'bot', text: 'Bạn gửi hơi nhanh, chờ khoảng 1 phút rồi hỏi tiếp nhé.' });
+                    return;
+                }
+
                 const data = await res.json();
+
+                if (res.status === 422) {
+                    this.messages.push({ sender: 'bot', text: data.errors?.message?.[0] || 'Tin nhắn không hợp lệ.' });
+                    return;
+                }
+
+                this.startNewConversation = false;
                 this.messages.push({ sender: 'bot', text: data.reply || 'Xin lỗi, mình chưa hiểu ý bạn.' });
             } catch (e) {
                 this.messages.push({ sender: 'bot', text: 'Có lỗi kết nối, vui lòng thử lại sau.' });
@@ -53,9 +88,15 @@
                         <p class="text-[11px] text-white/80">Trả lời tự động 24/7</p>
                     </div>
                 </div>
-                <button type="button" @click="open = false" class="rounded-lg p-1 text-white/80 hover:bg-white/10 hover:text-white">
-                    ✕
-                </button>
+                <div class="flex items-center gap-1">
+                    <button type="button" @click="newConversation()" title="Cuộc trò chuyện mới"
+                        class="rounded-lg px-2 py-1 text-xs text-white/80 hover:bg-white/10 hover:text-white">
+                        + Mới
+                    </button>
+                    <button type="button" @click="open = false" class="rounded-lg p-1 text-white/80 hover:bg-white/10 hover:text-white">
+                        ✕
+                    </button>
+                </div>
             </div>
 
             {{-- Danh sách tin nhắn --}}
@@ -89,7 +130,7 @@
 
             {{-- Ô nhập --}}
             <form @submit.prevent="sendMessage()" class="flex items-center gap-2 border-t border-gray-200 p-3 dark:border-gray-800">
-                <input type="text" x-model="input" placeholder="Nhập câu hỏi..."
+                <input type="text" x-model="input" placeholder="Nhập câu hỏi..." maxlength="500"
                     class="h-9 flex-1 rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 focus:outline-hidden dark:border-gray-700 dark:text-white/90" />
                 <button type="submit" :disabled="loading"
                     class="bg-brand-500 hover:bg-brand-600 h-9 rounded-lg px-3.5 text-sm font-medium text-white transition disabled:opacity-50">
