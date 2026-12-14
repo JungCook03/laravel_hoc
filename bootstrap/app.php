@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,18 +13,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //bo sung middleware cho web routes
-         		$middleware->web(append: [
-            		\App\Http\Middleware\CheckAge::class,
-        		]);
-                $middleware->alias([
-                    'role'=>\App\Http\Middleware\CheckAge::class,
-                ]);
-                $middleware->validateCsrfTokens(except: [
-                    'api/sepay/webhook',
-                ]);
+        // Chạy trên mọi request web: tài khoản bị khóa sẽ bị đăng xuất ngay
+        $middleware->web(append: [
+            EnsureUserIsActive::class,
+        ]);
+
+        // Cho phép viết gọn ->middleware('role:admin,editor')
+        $middleware->alias([
+            'role' => CheckRole::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'api/sepay/webhook',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
-?>

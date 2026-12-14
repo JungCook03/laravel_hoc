@@ -2,12 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+
 // tạo dữ liệu giả
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -21,7 +23,7 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
-    public function definition(): array //công thức chế tạo 
+    public function definition(): array // công thức chế tạo
     {
         return [
             'name' => fake()->name(),
@@ -31,7 +33,7 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             // fake data -> khong can nhap thu cong
             'role' => fake()->randomElement(['admin', 'editor', 'user']),
-            'is_active' => fake()->boolean(80),
+            'is_active' => true,
         ];
     }
 
@@ -42,6 +44,16 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Tài khoản bị admin khóa.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
         ]);
     }
 }

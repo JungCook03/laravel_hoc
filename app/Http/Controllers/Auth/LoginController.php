@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,11 +37,31 @@ class LoginController extends Controller
             ]);
         }
 
+        if (! Auth::user()->is_active) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey($request));
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended($this->homeFor(Auth::user()));
+    }
+
+    /**
+     * Trang đích sau khi đăng nhập, tùy theo role.
+     */
+    protected function homeFor(User $user): string
+    {
+        return match ($user->role) {
+            'admin' => route('users.index', absolute: false),
+            'editor' => route('orders.index', absolute: false),
+            default => route('my-orders.index', absolute: false),
+        };
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -77,4 +98,3 @@ class LoginController extends Controller
         return Str::transliterate(Str::lower($request->string('email')).'|'.$request->ip());
     }
 }
-

@@ -33,6 +33,35 @@
             </div>
         </div>
 
+        {{-- Thông tin khách hàng --}}
+        <div class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Thông tin khách hàng</h3>
+                @if ($order->user && auth()->user()?->role === 'admin')
+                    <a href="{{ route('users.show', $order->user) }}" class="text-sm font-medium text-brand-500 hover:underline">Xem hồ sơ khách hàng →</a>
+                @endif
+            </div>
+            @if ($order->user)
+                @php($profile = $order->user->profile)
+                <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+                    <p><span class="text-gray-500">Họ tên:</span> <strong class="text-gray-800 dark:text-white/90">{{ $profile?->full_name ?: $order->user->name }}</strong></p>
+                    <p><span class="text-gray-500">Email:</span> {{ $order->user->email }}</p>
+                    <p><span class="text-gray-500">Số điện thoại:</span> {{ $profile?->phone ?: 'Chưa cập nhật' }}</p>
+                    <p><span class="text-gray-500">Địa chỉ:</span> {{ $profile?->address ?: 'Chưa cập nhật' }}</p>
+                    <p><span class="text-gray-500">Tài khoản:</span>
+                        @if ($order->user->is_active)
+                            <span class="font-medium text-green-600">Đang hoạt động</span>
+                        @else
+                            <span class="font-medium text-red-600">Đã khóa</span>
+                        @endif
+                    </p>
+                    <p><span class="text-gray-500">Ngày đăng ký:</span> {{ $order->user->created_at?->format('d/m/Y') }}</p>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">Khách hàng không còn tồn tại.</p>
+            @endif
+        </div>
+
         {{-- 2. Bảng danh sách sản phẩm trong đơn --}}
         <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800">

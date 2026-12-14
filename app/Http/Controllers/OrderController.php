@@ -154,15 +154,15 @@ class OrderController extends Controller
 
             $lockedOrder->update($updateData);
         });
-// status mới khác cũ? đơn có user và user có email?
-// mỗi lần dùng fresh là lại chui xuống db rồi in ra tờ photo mới nhất
+        // status mới khác cũ? đơn có user và user có email?
+        // mỗi lần dùng fresh là lại chui xuống db rồi in ra tờ photo mới nhất
         if ($oldStatus !== $validated['status'] && $order->user?->email) {
-            $freshOrder = $order->fresh(['user', 'products']);// lấy dữ liệu đơn hàng mới nhất
+            $freshOrder = $order->fresh(['user', 'products']); // lấy dữ liệu đơn hàng mới nhất
             if ($freshOrder) {// tồn tại không
                 try {
-                    Mail::to($freshOrder->user->email)->send(new OrderStatusUpdatedMail($freshOrder, $oldStatus));// gửi mail với status mới
-                } catch (\Throwable $e) {//bao gồm cả Exception và Error
-                    Log::error('Send order status mail failed: ' . $e->getMessage());
+                    Mail::to($freshOrder->user->email)->send(new OrderStatusUpdatedMail($freshOrder, $oldStatus)); // gửi mail với status mới
+                } catch (\Throwable $e) {// bao gồm cả Exception và Error
+                    Log::error('Send order status mail failed: '.$e->getMessage());
 
                     return redirect()
                         ->route('orders.index')
@@ -176,7 +176,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'products']); // nạp thông tin khách và sản phẩm cùng dữ liệu trong bảng trung gian
+        $order->load(['user.profile', 'products']); // nạp thông tin khách (kèm profile) và sản phẩm cùng dữ liệu trong bảng trung gian
 
         return view('orders.show', compact('order'));
     }
